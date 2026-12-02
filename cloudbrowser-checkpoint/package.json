@@ -1,0 +1,19 @@
+{
+  "name": "cloudbrowser-checkpoint",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "trigger dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "4.9.0",
+    "playwright-core": "1.65.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "trigger.dev": "4.9.0",
+    "typescript": "^6.0.0"
+  }
+}
