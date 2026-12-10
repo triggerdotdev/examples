@@ -53,8 +53,13 @@ export async function checkRelease(
     throw new ReleaseCheckFailed(message);
   }
 
-  const page: { url?: unknown; status?: unknown; content?: unknown } | null =
-    await response.json().catch(() => null);
+  let page: { url?: unknown; status?: unknown; content?: unknown } | null;
+  try {
+    page = await response.json();
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new ReleaseCheckFailed("StaticBox did not return a usable page response.");
+  }
   if (typeof page?.url !== "string") {
     throw new ReleaseCheckFailed("StaticBox did not return the final page URL.");
   }

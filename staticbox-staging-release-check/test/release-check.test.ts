@@ -52,3 +52,22 @@ test("exposes no private response text for a rejected authorization or temporary
     );
   }
 });
+
+test("keeps an interrupted response retryable and sanitizes malformed JSON", async () => {
+  const interrupted = new TypeError("The response stream was interrupted");
+  const brokenBody = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.error(interrupted);
+    },
+  });
+  await assert.rejects(
+    checkRelease(payload, config(async () => new Response(brokenBody))),
+    (error) => error === interrupted,
+  );
+  await assert.rejects(
+    checkRelease(payload, config(async () => new Response("a private malformed response"))),
+    (error) =>
+      error instanceof ReleaseCheckFailed &&
+      error.message === "StaticBox did not return a usable page response.",
+  );
+});
