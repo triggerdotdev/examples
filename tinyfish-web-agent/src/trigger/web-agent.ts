@@ -1,0 +1,106 @@
+import { TinyFish } from "@tiny-fish/sdk";
+import { logger, schedules, task, wait } from "@trigger.dev/sdk";
+
+// The body TinyFish POSTs to webhook_url when a run finishes.
+// See https://docs.tinyfish.ai/webhooks
+type TinyFishWebhook = {
+  event: "run.completed" | "run.failed" | "run.cancelled";
+  run_id: string;
+  status: "COMPLETED" | "FAILED" | "CANCELLED";
+  data: {
+    result: Record<string, unknown> | null;
+    error: { message: string; category: string } | null;
+    num_of_steps: number | null;
+  };
+};
+
+export type WebAgentPayload = {
+  url: string;
+  goal: string;
+  // JSON Schema for the result. Ask for a status field so you can tell "done" from "couldn't do it".
+  outputSchema?: Record<string, unknown>;
+};
+
+const tinyfish = new TinyFish(); // reads TINYFISH_API_KEY
+
+// The SDK has no cancel method yet, so call the endpoint directly.
+async function cancelRun(runId: string) {
+  await fetch(`https://agent.tinyfish.ai/v1/runs/${runId}/cancel`, {
+    method: "POST",
+    headers: { "X-API-Key": process.env.TINYFISH_API_KEY ?? "" },
+  }).catch(() => undefined);
+}
+
+// Runs the TinyFish Web Agent on a site and returns its structured result.
+// The task queues the run, hands TinyFish a waitpoint token URL as the webhook, and pauses.
+// While the agent works in its own browser, this run is checkpointed and uses no compute.
+export const tinyfishWebAgent = task({
+  id: "tinyfish-web-agent",
+  retry: { maxAttempts: 2 },
+  run: async (payload: WebAgentPayload) => {
+    const token = await wait.createToken({ timeout: "15m" });
+
+    const queued = await tinyfish.agent.queue({
+      url: payload.url,
+      goal: payload.goal,
+      output_schema: payload.outputSchema,
+      webhook_url: token.url,
+    });
+    if (!queued.run_id) {
+      throw new Error(`TinyFish did not queue the run: ${queued.error?.message ?? "unknown error"}`);
+    }
+    logger.info("TinyFish run queued", { runId: queued.run_id });
+
+    const callback = await wait.forToken<TinyFishWebhook>(token);
+    if (!callback.ok) {
+      await cancelRun(queued.run_id);
+      throw new Error(`TinyFish run ${queued.run_id} did not finish within 15 minutes`);
+    }
+
+    // The callback URL is a bearer secret, so confirm the outcome with the API before using it.
+    const run = await tinyfish.runs.get(queued.run_id);
+    if (run.status !== "COMPLETED") {
+      throw new Error(`TinyFish run ${run.run_id} ${run.status}: ${run.error?.message ?? "no details"}`);
+    }
+
+    logger.info("TinyFish run completed", { runId: run.run_id, steps: run.num_of_steps });
+    return { runId: run.run_id, result: run.result };
+  },
+});
+
+// A daily job built on the task above. The site is a public scraping sandbox with a search
+// form and paginated results, the kind of page where reading the HTML is not enough.
+export const bruinsBestSeason = schedules.task({
+  id: "bruins-best-season",
+  cron: "0 14 * * *", // 14:00 UTC every day
+  run: async () => {
+    const outcome = await tinyfishWebAgent
+      .triggerAndWait({
+        url: "https://www.scrapethissite.com/pages/forms/",
+        goal:
+          'Search the hockey teams table for "Boston Bruins" and go through every page of results. ' +
+          "Find the row with the most wins and return status \"found\" with the Year, Wins and Losses " +
+          "columns copied from that same row. If the team is not in the table, return status " +
+          '"not_found" with a reason.',
+        outputSchema: {
+          type: "object",
+          properties: {
+            status: { type: "string", enum: ["found", "not_found"] },
+            reason: { type: "string" },
+            year: { type: "integer" },
+            wins: { type: "integer" },
+            losses: { type: "integer" },
+          },
+          required: ["status"],
+        },
+      })
+      .unwrap();
+
+    // A COMPLETED run means the agent finished, not that it met the goal: check the status you asked for.
+    if (outcome.result?.status !== "found") {
+      throw new Error(`Agent could not answer: ${String(outcome.result?.reason ?? "no reason given")}`);
+    }
+    logger.info("Best Bruins season", outcome.result);
+    return outcome.result;
+  },
+});
