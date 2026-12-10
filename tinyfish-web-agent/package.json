@@ -1,0 +1,19 @@
+{
+  "name": "tinyfish-web-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "trigger dev",
+    "deploy": "trigger deploy",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@tiny-fish/sdk": "^0.11.1",
+    "@trigger.dev/sdk": "^4.9.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "trigger.dev": "^4.9.5",
+    "typescript": "^7.0.2"
+  }
+}
