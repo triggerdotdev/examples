@@ -1,5 +1,5 @@
 import { TinyFish } from "@tiny-fish/sdk";
-import { logger, schedules, task, wait } from "@trigger.dev/sdk";
+import { AbortTaskRunError, logger, schedules, task, wait } from "@trigger.dev/sdk";
 
 // The body TinyFish POSTs to webhook_url when a run finishes.
 // See https://docs.tinyfish.ai/webhooks
@@ -24,11 +24,22 @@ export type WebAgentPayload = {
 const tinyfish = new TinyFish(); // reads TINYFISH_API_KEY
 
 // The SDK has no cancel method yet, so call the endpoint directly.
-async function cancelRun(runId: string) {
-  await fetch(`https://agent.tinyfish.ai/v1/runs/${runId}/cancel`, {
-    method: "POST",
-    headers: { "X-API-Key": process.env.TINYFISH_API_KEY ?? "" },
-  }).catch(() => undefined);
+// Returns true once TinyFish accepts the cancel, after up to three tries.
+async function cancelRun(runId: string): Promise<boolean> {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`https://agent.tinyfish.ai/v1/runs/${runId}/cancel`, {
+        method: "POST",
+        headers: { "X-API-Key": process.env.TINYFISH_API_KEY ?? "" },
+      });
+      if (res.ok) return true;
+      logger.warn("TinyFish cancel failed", { runId, attempt, status: res.status });
+    } catch (error) {
+      logger.warn("TinyFish cancel failed", { runId, attempt, error: String(error) });
+    }
+    await wait.for({ seconds: 2 * attempt });
+  }
+  return false;
 }
 
 // Runs the TinyFish Web Agent on a site and returns its structured result.
@@ -53,8 +64,13 @@ export const tinyfishWebAgent = task({
 
     const callback = await wait.forToken<TinyFishWebhook>(token);
     if (!callback.ok) {
-      await cancelRun(queued.run_id);
-      throw new Error(`TinyFish run ${queued.run_id} did not finish within 15 minutes`);
+      if (!(await cancelRun(queued.run_id))) {
+        // Don't retry: the original run may still be going, and a retry would queue a second one.
+        throw new AbortTaskRunError(
+          `TinyFish run ${queued.run_id} timed out and could not be cancelled; cancel it in the TinyFish dashboard`
+        );
+      }
+      throw new Error(`TinyFish run ${queued.run_id} did not finish within 15 minutes and was cancelled`);
     }
 
     // The callback URL is a bearer secret, so confirm the outcome with the API before using it.
