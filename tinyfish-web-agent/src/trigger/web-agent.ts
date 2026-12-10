@@ -90,27 +90,31 @@ export const bruinsBestSeason = schedules.task({
   id: "bruins-best-season",
   cron: "0 14 * * *", // 14:00 UTC every day
   run: async () => {
-    const outcome = await tinyfishWebAgent
-      .triggerAndWait({
-        url: "https://www.scrapethissite.com/pages/forms/",
-        goal:
-          'Search the hockey teams table for "Boston Bruins" and go through every page of results. ' +
-          "Find the row with the most wins and return status \"found\" with the Year, Wins and Losses " +
-          "columns copied from that same row. If the team is not in the table, return status " +
-          '"not_found" with a reason.',
-        outputSchema: {
-          type: "object",
-          properties: {
-            status: { type: "string", enum: ["found", "not_found"] },
-            reason: { type: "string" },
-            year: { type: "integer" },
-            wins: { type: "integer" },
-            losses: { type: "integer" },
-          },
-          required: ["status"],
+    const child = await tinyfishWebAgent.triggerAndWait({
+      url: "https://www.scrapethissite.com/pages/forms/",
+      goal:
+        'Search the hockey teams table for "Boston Bruins" and go through every page of results. ' +
+        "Find the row with the most wins and return status \"found\" with the Year, Wins and Losses " +
+        "columns copied from that same row. If the team is not in the table, return status " +
+        '"not_found" with a reason.',
+      outputSchema: {
+        type: "object",
+        properties: {
+          status: { type: "string", enum: ["found", "not_found"] },
+          reason: { type: "string" },
+          year: { type: "integer" },
+          wins: { type: "integer" },
+          losses: { type: "integer" },
         },
-      })
-      .unwrap();
+        required: ["status"],
+      },
+    });
+    // The child task already retries on its own. If it failed, stop here: retrying this
+    // schedule would queue another TinyFish run, possibly while the first is still going.
+    if (!child.ok) {
+      throw new AbortTaskRunError(`tinyfish-web-agent failed: ${String(child.error)}`);
+    }
+    const outcome = child.output;
 
     // A COMPLETED run means the agent finished, not that it met the goal: check the status you asked for.
     if (outcome.result?.status !== "found") {
