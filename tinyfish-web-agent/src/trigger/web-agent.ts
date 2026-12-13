@@ -32,8 +32,9 @@ const tinyfish = new TinyFish();
 const tinyfishQueue = new TinyFish({ maxRetries: 0 });
 
 // The SDK has no cancel method yet, so call the endpoint directly.
-// Returns true once TinyFish accepts the cancel, after up to three tries.
-async function cancelRun(runId: string): Promise<boolean> {
+// Returns the run's status from the cancel response (CANCELLED, or COMPLETED/FAILED if the
+// run had already finished), or null if TinyFish didn't answer after three tries.
+async function cancelRun(runId: string): Promise<string | null> {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(`https://agent.tinyfish.ai/v1/runs/${runId}/cancel`, {
@@ -43,14 +44,17 @@ async function cancelRun(runId: string): Promise<boolean> {
           "X-TF-Client-Name": process.env.TF_CLIENT_NAME ?? "trigger.dev",
         },
       });
-      if (res.ok) return true;
+      if (res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { status?: string };
+        return body.status ?? "CANCELLED";
+      }
       logger.warn("TinyFish cancel failed", { runId, attempt, status: res.status });
     } catch (error) {
       logger.warn("TinyFish cancel failed", { runId, attempt, error: String(error) });
     }
     await wait.for({ seconds: 2 * attempt });
   }
-  return false;
+  return null;
 }
 
 // Runs the TinyFish Web Agent on a site and returns its structured result.
@@ -82,15 +86,28 @@ export const tinyfishWebAgent = task({
     }
     logger.info("TinyFish run queued", { runId: queued.run_id });
 
-    const callback = await wait.forToken<TinyFishWebhook>(token);
+    let callback;
+    try {
+      callback = await wait.forToken<TinyFishWebhook>(token);
+    } catch (error) {
+      // The wait itself failed (not a timeout). The run may still be going, so cancel it and
+      // don't retry: a retry would queue a second run.
+      await cancelRun(queued.run_id);
+      throw new AbortTaskRunError(`Waiting for TinyFish run ${queued.run_id} failed: ${String(error)}`);
+    }
     if (!callback.ok) {
-      if (!(await cancelRun(queued.run_id))) {
+      const status = await cancelRun(queued.run_id);
+      if (status === null) {
         // Don't retry: the original run may still be going, and a retry would queue a second one.
         throw new AbortTaskRunError(
           `TinyFish run ${queued.run_id} timed out and could not be cancelled; cancel it in the TinyFish dashboard`
         );
       }
-      throw new Error(`TinyFish run ${queued.run_id} did not finish within 15 minutes and was cancelled`);
+      // If the run finished but its webhook never arrived, read the result below instead of
+      // treating it as cancelled. Only a run that was really cancelled lets the task retry.
+      if (status !== "COMPLETED" && status !== "FAILED") {
+        throw new Error(`TinyFish run ${queued.run_id} did not finish within 15 minutes and was cancelled`);
+      }
     }
 
     // The callback URL is a bearer secret, so confirm the outcome with the API before using it.
