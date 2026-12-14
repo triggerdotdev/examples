@@ -33,9 +33,11 @@ const tinyfishQueue = new TinyFish({ maxRetries: 0 });
 
 // The SDK has no cancel method yet, so call the endpoint directly.
 // Returns the run's status from the cancel response (CANCELLED, or COMPLETED/FAILED if the
-// run had already finished), or null if TinyFish didn't answer after three tries.
+// run had already finished), or null if no attempt out of three confirmed a status.
+// Never throws, so callers can always end with their own error.
 async function cancelRun(runId: string): Promise<string | null> {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  const attempts = 3;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       const res = await fetch(`https://agent.tinyfish.ai/v1/runs/${runId}/cancel`, {
         method: "POST",
@@ -45,14 +47,22 @@ async function cancelRun(runId: string): Promise<string | null> {
         },
       });
       if (res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { status?: string };
-        return body.status ?? "CANCELLED";
+        const body = (await res.json()) as { status?: unknown };
+        if (typeof body.status === "string") return body.status;
+        logger.warn("TinyFish cancel response had no status", { runId, attempt });
+      } else {
+        logger.warn("TinyFish cancel failed", { runId, attempt, status: res.status });
       }
-      logger.warn("TinyFish cancel failed", { runId, attempt, status: res.status });
     } catch (error) {
       logger.warn("TinyFish cancel failed", { runId, attempt, error: String(error) });
     }
-    await wait.for({ seconds: 2 * attempt });
+    if (attempt < attempts) {
+      try {
+        await wait.for({ seconds: 2 * attempt });
+      } catch (error) {
+        logger.warn("Backoff before the next cancel attempt failed", { runId, error: String(error) });
+      }
+    }
   }
   return null;
 }
@@ -92,8 +102,10 @@ export const tinyfishWebAgent = task({
     } catch (error) {
       // The wait itself failed (not a timeout). The run may still be going, so cancel it and
       // don't retry: a retry would queue a second run.
-      await cancelRun(queued.run_id);
-      throw new AbortTaskRunError(`Waiting for TinyFish run ${queued.run_id} failed: ${String(error)}`);
+      const status = await cancelRun(queued.run_id).catch(() => null);
+      throw new AbortTaskRunError(
+        `Waiting for TinyFish run ${queued.run_id} failed: ${String(error)} (cancel status: ${status ?? "unconfirmed"})`
+      );
     }
     if (!callback.ok) {
       const status = await cancelRun(queued.run_id);
