@@ -1,0 +1,31 @@
+{
+  "name": "shopify-supplier-negotiator",
+  "version": "1.0.0",
+  "description": "An autonomous Shopify procurement agent built on Trigger.dev, Resend, and the Vercel AI SDK.",
+  "scripts": {
+    "dev": "trigger dev",
+    "deploy": "trigger deploy",
+    "typecheck": "tsc --noEmit",
+    "demo:stockout": "npx trigger.dev tasks trigger simulate-inventory-low --payload '{\"sku\":\"ESP-GASKET-58\"}'",
+    "reset": "tsx delete.ts",
+    "test": "node --import tsx --test src/lib/*.test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.122",
+    "@ai-sdk/otel": "^1.0.178",
+    "@trigger.dev/sdk": "^4.8.8",
+    "ai": "^7.0.178",
+    "resend": "^6.39.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "^4.8.8",
+    "@types/node": "^26.6.6",
+    "trigger.dev": "^4.8.8",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

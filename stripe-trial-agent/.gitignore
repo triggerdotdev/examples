@@ -1,0 +1,6 @@
+node_modules/
+.trigger/
+.env
+.DS_Store
+*.log
+github-about.md

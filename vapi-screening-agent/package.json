@@ -1,0 +1,40 @@
+{
+  "name": "vapi-screening-agent",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "trigger:dev": "trigger dev",
+    "deploy": "trigger deploy",
+    "setup:vapi": "tsx --env-file=.env scripts/setup-vapi.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.113",
+    "@ai-sdk/otel": "1.0.187",
+    "@trigger.dev/sdk": "4.9.7",
+    "@vapi-ai/server-sdk": "3.0.0",
+    "@vapi-ai/web": "3.1.1",
+    "ai": "7.0.187",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "resend": "6.41.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "4.9.7",
+    "@types/node": "26.6.11",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "trigger.dev": "4.9.7",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "5.1.2"
+  },
+  "type": "module"
+}

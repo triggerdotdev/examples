@@ -1,0 +1,16 @@
+{
+  "message": {
+    "type": "end-of-call-report",
+    "timestamp": 1764680000000,
+    "endedReason": "assistant-said-end-call-phrase",
+    "call": { "id": "00000000-0000-4000-8000-000000000000", "type": "webCall" },
+    "artifact": {
+      "transcript": "AI: Hi, I'm the screening assistant for Brightwater Labs. What is one project on your public GitHub that you built yourself, and what does it do?\nUser: I built a price tracker that emails me when prices drop.",
+      "messages": [],
+      "variableValues": { "githubUsername": "octo-example", "candidateEmail": "candidate@example.com" },
+      "structuredOutputs": {
+        "11111111-1111-4111-8111-111111111111": { "name": "candidate_claims", "result": [], "compliancePlan": null }
+      }
+    }
+  }
+}

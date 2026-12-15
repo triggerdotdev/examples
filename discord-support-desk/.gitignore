@@ -1,0 +1,9 @@
+node_modules/
+.trigger/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+media/raw/
+.relay-finch/
