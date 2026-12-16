@@ -1,0 +1,32 @@
+{
+  "name": "discord-support-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A webhook-first Discord support desk for a fictional developer SDK.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.17.0"
+  },
+  "scripts": {
+    "check": "npm run typecheck && npm test",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "demo": "node scripts/demo.ts",
+    "trigger:dev": "trigger dev",
+    "discord:dev": "node --env-file=.env scripts/discord-bot.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/otel": "1.0.194",
+    "@trigger.dev/sdk": "4.9.5",
+    "ai": "7.1.4",
+    "discord.js": "14.28.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "4.9.5",
+    "@types/node": "24.19.4",
+    "trigger.dev": "4.9.5",
+    "typescript": "6.0.3"
+  }
+}

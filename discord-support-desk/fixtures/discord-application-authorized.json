@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "application_id": "100000000000000001",
+  "type": 1,
+  "event": {
+    "type": "APPLICATION_AUTHORIZED",
+    "timestamp": "2026-11-27T08:00:00.000Z",
+    "data": {
+      "integration_type": 0,
+      "user": {
+        "id": "100000000000000004",
+        "username": "fixture-owner"
+      },
+      "scopes": ["bot", "applications.commands"],
+      "guild": {
+        "id": "100000000000000002",
+        "name": "Relay Finch Sandbox"
+      }
+    }
+  }
+}

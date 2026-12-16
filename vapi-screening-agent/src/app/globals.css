@@ -1,0 +1,30 @@
+:root {
+  --ink: #16202b;
+  --text: #3b4652;
+  --muted: #5a6672;
+  --line: #dce3ea;
+  --field: #b9c3ce;
+  --accent: #1e5aa8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #ffffff; color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+h1 { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.header { border-bottom: 1px solid var(--line); padding: 16px 32px; display: flex; align-items: center; gap: 12px; }
+.brand { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; font-size: 18px; }
+.where { margin-left: auto; font-size: 14px; color: var(--muted); }
+.narrow { max-width: 640px; margin: 0 auto; padding: 64px 32px; display: flex; flex-direction: column; gap: 20px; }
+.text { color: var(--text); }
+.hint { font-size: 14px; color: var(--muted); }
+.form { display: flex; flex-direction: column; gap: 18px; max-width: 420px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 500; font-size: 15px; }
+.field input, .field textarea { min-height: 44px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 8px; font: inherit; color: var(--ink); background: #ffffff; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { min-height: 48px; padding: 0 22px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #ffffff; font: inherit; font-weight: 600; cursor: pointer; }
+.btn:disabled { background: var(--field); border-color: var(--field); cursor: not-allowed; }
+.btn-secondary { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--field); background: #ffffff; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+.card { max-width: 420px; border: 1px solid var(--line); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.status { font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+.live-dot { width: 12px; height: 12px; border-radius: 50%; background: #c2410c; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
