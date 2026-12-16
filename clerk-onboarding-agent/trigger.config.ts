@@ -2,7 +2,7 @@ import { defineConfig } from "@trigger.dev/sdk";
 
 export default defineConfig({
   // Your project ref, from the Trigger.dev dashboard's project settings.
-  project: "proj_cutgepxxpdkyyuvdspoq",
+  project: "proj_your_project_ref",
   dirs: ["./src/trigger"],
   // Counts compute time only: while the agent waits for an approval, the clock is stopped.
   maxDuration: 300,
