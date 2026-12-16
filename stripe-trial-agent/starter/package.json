@@ -1,0 +1,21 @@
+{
+  "name": "stripe-trial-closer-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start-trial": "node --env-file=.env scripts/start-trial.ts",
+    "advance-clock": "node --env-file=.env scripts/advance-clock.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "packageManager": "pnpm@11.1.1",
+  "dependencies": {
+    "resend": "6.42.0",
+    "stripe": "23.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
