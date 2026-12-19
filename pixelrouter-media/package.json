@@ -1,0 +1,9 @@
+{
+  "name":"pixelrouter-media",
+  "private":true,
+  "type":"module",
+  "engines":{"node":">=24"},
+  "scripts":{"test":"node --test test/*.test.ts","typecheck":"tsc --noEmit","dev":"npx trigger.dev@4.9.10 dev"},
+  "dependencies":{"@trigger.dev/sdk":"4.9.10"},
+  "devDependencies":{"@types/node":"^24.0.0","typescript":"^5.9.3"}
+}
