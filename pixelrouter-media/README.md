@@ -1,6 +1,6 @@
 # Generate an image or video in a Trigger.dev task
 
-Use a durable wait between receipt checks. The worker quotes the prompt, pins the model chosen by Auto, checks the balance and submits a single job using the run ID for idempotency. The run returns the temporary output URL, model, receipt ID, sandbox flag and USD cost.
+Use a ten-second durable wait between receipt checks. The worker quotes the prompt, pins the model chosen by Auto, checks the balance and submits a single job using the run ID for idempotency. The run returns the temporary output URL, model, receipt ID, sandbox flag and USD cost.
 
 1. With Node 24, run `npm ci` here. Run `npm test` and `npm run typecheck` without any keys.
 2. Create a Trigger.dev project. Set `TRIGGER_PROJECT_REF` in your shell. Set `PIXELROUTER_API_KEY` in the worker environment to a funded [sandbox key](https://pixelrouter.ai/dashboard?tab=keys). Keep credentials out of task inputs.

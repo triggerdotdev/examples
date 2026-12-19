@@ -12,7 +12,7 @@ export const generateMedia = task({
       key,
       limit: Number(process.env.PIXELROUTER_MAX_USD ?? "2"),
       token: ctx.run.id,
-      pause: async () => { await wait.for({ seconds: 5 }); },
+      pause: async () => { await wait.for({ seconds: 10 }); },
     });
   },
 });
