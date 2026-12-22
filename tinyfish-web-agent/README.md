@@ -11,7 +11,7 @@ Run a web agent on sites that need clicking, typing and paging, and get structur
 2. The task waits on the token. Trigger.dev checkpoints the run, so the wait costs no compute and doesn't count toward `maxDuration`.
 3. When the agent finishes, TinyFish POSTs the run to the token URL, which resumes the task.
 4. The task confirms the outcome with `runs.get` (the callback URL is a bearer secret, so the API is the source of truth) and returns the result. If the run doesn't finish within 15 minutes, the task cancels it.
-5. A run that fails or is cancelled is retried once (`retry.maxAttempts: 2`). The task never retries when a run may already be queued: the queue request is sent once (`maxRetries: 0`, since `run-async` has no idempotency key), and an error other than a rate limit, or a failed read of a finished run, ends the task.
+5. A run that fails or is cancelled is retried once (`retry.maxAttempts: 2`). The task never retries when a run may already be queued: the queue request is sent once (`maxRetries: 0`, since `run-async` has no idempotency key), and an error other than a rate limit, a failed read of a finished run, or a callback that arrives while the run is still going, ends the task.
 6. `bruins-best-season` is a daily scheduled task built on it. It searches a public scraping sandbox through its search form, pages through the results, and returns the season with the most wins.
 
 ## Project layout
@@ -54,7 +54,7 @@ In the Trigger.dev dashboard, open **Test**, pick `bruins-best-season`, and run 
 }
 ```
 
-To deploy, add `TINYFISH_API_KEY` on your environment's Environment variables page and run `npm run deploy`.
+To deploy, add `TINYFISH_API_KEY` on your environment's Environment variables page and run `npm run deploy`. `bruins-best-season` then runs every day and starts a TinyFish run on your account each time, so remove it if you only want the reusable task.
 
 ## Things to know
 

@@ -130,6 +130,13 @@ export const tinyfishWebAgent = task({
     } catch (error) {
       throw new AbortTaskRunError(`TinyFish run ${queued.run_id} finished but could not be read: ${String(error)}`);
     }
+    if (run.status === "PENDING" || run.status === "RUNNING") {
+      // The callback arrived before the run ended. Don't retry: that would queue a second run.
+      const status = await cancelRun(queued.run_id);
+      throw new AbortTaskRunError(
+        `TinyFish run ${queued.run_id} was still ${run.status} after the callback (cancel status: ${status ?? "unconfirmed"})`
+      );
+    }
     if (run.status !== "COMPLETED") {
       throw new Error(`TinyFish run ${run.run_id} ${run.status}: ${run.error?.message ?? "no details"}`);
     }
