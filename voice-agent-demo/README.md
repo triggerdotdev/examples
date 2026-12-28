@@ -136,7 +136,7 @@ All in `lib/voice-config.ts`:
 | `VAD_SILENCE_SECS` | `1` | Seconds of silence that end your turn. Lower feels snappier but cuts you off mid-thought; higher gives you room to pause |
 | `HISTORY_TURNS` | `3` | Turns of conversation kept in context. Keeps latency flat; the cost is shorter memory |
 | `MAX_REPLY_TOKENS` | `100` | Caps reply length so a turn can't run long |
-| `TTS_VOICE_ID` | Roger | Any voice on your ElevenLabs account. Also settable via `NEXT_PUBLIC_TTS_VOICE_ID` |
+| `TTS_VOICE_ID` | Darian (needs a paid ElevenLabs plan) | Any voice on your ElevenLabs account. Also settable via `NEXT_PUBLIC_TTS_VOICE_ID` |
 
 Change the assistant's personality by editing `SYSTEM_PROMPT` in the same file.
 

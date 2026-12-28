@@ -72,9 +72,10 @@ export const SCRIBE_MODEL = "scribe_v2_realtime";
 
 /**
  * Voice id. Set NEXT_PUBLIC_TTS_VOICE_ID to any voice on your ElevenLabs
- * account; the default is the stock "Roger" premade voice.
+ * account; the default is "Darian" from the Voice Library,
+ * which needs a paid ElevenLabs plan.
  */
-export const TTS_VOICE_ID = process.env.NEXT_PUBLIC_TTS_VOICE_ID ?? "CwhRBWXzGAHq8TQ4Fs17";
+export const TTS_VOICE_ID = process.env.NEXT_PUBLIC_TTS_VOICE_ID ?? "gOupLcAkjEnguROwi4oS";
 
 /** Passed to ElevenLabs on the first frame. Tune to taste. */
 export const TTS_VOICE_SETTINGS = { stability: 0.4, similarity_boost: 0.75 };
