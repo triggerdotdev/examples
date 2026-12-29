@@ -1,0 +1,28 @@
+{
+  "name": "feishu-digest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A Trigger.dev scheduled digest that posts a signed Hacker News summary to a Feishu group bot.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.17.0"
+  },
+  "scripts": {
+    "dev": "trigger dev",
+    "deploy": "trigger deploy",
+    "check": "npm run typecheck && npm test",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "4.9.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@trigger.dev/build": "4.9.5",
+    "@types/node": "24.19.4",
+    "trigger.dev": "4.9.5",
+    "typescript": "6.0.3"
+  }
+}

@@ -61,6 +61,7 @@ For information on how to run each project, see the README in each directory.
 | [Shopify supplier negotiator](/shopify-supplier-negotiator)                                               | An autonomous Shopify procurement agent triggered by inventory webhooks that negotiates restock orders with suppliers by email and waits for approval |
 | [Stripe trial closer agent](/stripe-trial-agent)                                                          | A Trigger.dev chat agent triggered by Stripe's `trial_will_end` webhook that emails trial users about unused features and handles email replies |
 | [Vapi voice screening agent](/vapi-screening-agent)                                                       | A voice screening agent triggered by Vapi's `end-of-call-report` webhook that verifies candidate claims against public GitHub repos and waits for a hiring manager decision |
+| [Feishu digest](/feishu-digest)                                                         | A scheduled Trigger.dev task that fetches the top Hacker News stories each morning and posts a signed summary card to a Feishu group bot webhook |
 
 ### Community examples
 
