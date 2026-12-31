@@ -1,0 +1,21 @@
+{
+  "name": "verified-csv-export",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.20.0 <25 || >=26.15.1 <27" },
+  "scripts": {
+    "dev": "trigger dev",
+    "test": "node --test test/check.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@primitivesystemsdev/sdk": "0.2.4",
+    "@trigger.dev/sdk": "4.8.10",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "trigger.dev": "4.8.10",
+    "typescript": "^5.9.3"
+  }
+}
